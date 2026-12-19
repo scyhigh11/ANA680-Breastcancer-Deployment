@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Breast Cancer Classification | ANA 680</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main>
+        <header>
+            <p class="course">ANA 680 · Machine Learning Deployment</p>
+            <h1>Breast Cancer Classification</h1>
+            <p>Enter nine UCI cytology measurements, each on a scale of 1–10.</p>
+        </header>
+        <form action="{{ url_for('index') }}" method="post">
+            <div class="fields">
+                {% for feature in features %}
+                <div class="field">
+                    <label for="feature-{{ loop.index }}">{{ feature }}</label>
+                    <input type="number" id="feature-{{ loop.index }}" name="{{ feature }}"
+                        min="1" max="10" step="1" required
+                        value="{{ values.get(feature, '') }}" placeholder="1–10">
+                </div>
+                {% endfor %}
+            </div>
+            <button type="submit">Run prediction</button>
+        </form>
+        {% if error %}
+        <p class="error" role="alert">{{ error }}</p>
+        {% endif %}
+        {% if prediction %}
+        <section class="result" aria-live="polite">
+            <h2>Model prediction</h2>
+            <p>{{ prediction }}</p>
+        </section>
+        {% endif %}
+        <footer>Educational demonstration using the UCI Breast Cancer Wisconsin (Original) dataset. Not a medical diagnosis or a clinically validated tool. Do not enter personal or identifiable patient information.</footer>
+    </main>
+</body>
+</html>
