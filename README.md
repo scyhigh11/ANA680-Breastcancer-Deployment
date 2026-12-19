@@ -1,98 +1,149 @@
-# ANA 680 – Module 2 Assignment 2
-## Breast Cancer Classification: Flask and Render CI/CD
+# ANA 680 – Machine Learning Deployment
+## Breast Cancer Classification Using Flask and Render
 
-This project deploys the XGBoost classifier selected in Module 1 (97.08% test accuracy). It is an academic demonstration, not medical software.
+National University  
+Instructor: Dr. Daniel Smith  
+Module 2 – Flask ML Deployment
 
-### Dataset and model
+## Project Overview
 
-The original Wisconsin breast cancer dataset has 699 records. The 16 records containing missing values are removed. The sample ID is excluded, leaving nine 1–10 cytology measurements. The same stratified 75/25 split and XGBoost settings from Module 1 are used (random_state=42, eval_metric=logloss, n_jobs=1). The model is retrained on 512 records and evaluated on 171 records; the saved model is the evaluated training-set model.
+The purpose of this project is to deploy a machine learning model that classifies breast tumors as benign or malignant. XGBoost was selected because it achieved the highest classification accuracy among the models evaluated in the previous module.
 
-- Accuracy: **97.08%** (166/171).
-- Confusion matrix, actual rows and predicted columns, labels 2 and 4: `[[106, 5], [0, 60]]`.
-- Internal labels 0 and 1 are mapped back to benign (2) and malignant (4) for display.
-- Limitation: repeated sample IDs and duplicate records overlap across the row-level split. The reported score is educational and does not demonstrate clinical validity.
+Based on the instructor's December 14 announcement, Render was used as an alternative to Heroku. The application was deployed using Flask, GitHub Actions, and Render's free web service.
 
-Dataset attribution: Wolberg, W. (1990). *Breast Cancer Wisconsin (Original)* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5HP4Z. Data were obtained from Dr. William H. Wolberg, University of Wisconsin Hospitals, Madison. The UCI dataset is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The raw numerical source is retained under the assignment's CSV filename.
+## Project URLs
 
-Wolberg, W. H., & Mangasarian, O. L. (1990). Multisurface method of pattern separation for medical diagnosis applied to breast cytology. *Proceedings of the National Academy of Sciences, 87*(23), 9193–9196.
+- GitHub: https://github.com/scyhigh11/ANA680-Breastcancer-Deployment
+- Live application: https://ana680-breastcancer-deployment.onrender.com
 
-### 1. Run locally (Windows Anaconda Prompt)
-Extract the project. Open Anaconda Prompt and change to the extracted project directory; these commands assume it is inside Downloads. Python 3.12 is recommended to match the CI and Render environment.
+## Dataset and Model Performance
 
-```bat
-cd "%USERPROFILE%\Downloads\ANA680_BreastCancer_Render"
-conda create -n ana680-deploy python=3.12 -y
-conda activate ana680-deploy
+The Breast Cancer Wisconsin (Original) dataset was obtained from the UCI Machine Learning Repository.
+
+- Original records: 699
+- Records after cleaning: 683
+- Training records: 512 (75%)
+- Testing records: 171 (25%)
+- Predictor variables: 9
+- Classification algorithm: XGBoost
+- Random state: 42
+- Test accuracy: 97.08%
+
+The sample identification column was excluded from training. Records containing missing values were removed.
+
+### Confusion Matrix
+
+| Actual / Predicted | Benign (2) | Malignant (4) |
+|---|---:|---:|
+| Benign (2) | 106 | 5 |
+| Malignant (4) | 0 | 60 |
+
+The trained model was saved as a pickle file in the model directory.
+
+## Technologies Used
+
+- Python 3.12
+- Flask
+- XGBoost
+- Scikit-learn
+- Pandas and NumPy
+- HTML and CSS
+- GitHub Actions
+- Render
+- Gunicorn
+
+## Repository Files
+
+| File or Directory | Purpose |
+|---|---|
+| app.py | Flask application and prediction processing |
+| train_model.py | Data preparation and model training |
+| schema.py | Input feature definitions |
+| templates/index.html | User input form |
+| static/style.css | Application styling |
+| model/breast_cancer_model.pkl | Saved trained model |
+| model/metrics.json | Model evaluation results |
+| data/Breast_Cancer_Data.csv | Original dataset |
+| requirements.txt | Python dependencies |
+| Procfile | Application startup configuration |
+| tests/test_app.py | Automated application tests |
+| .github/workflows/deploy.yml | CI/CD pipeline |
+
+## Running the Application Locally
+
+Using Python 3.12, open a terminal in the project directory and create a virtual environment.
+
+```bash
 python -m venv .venv
+```
+
+Activate the virtual environment on Windows:
+
+```bash
 .venv\Scripts\activate
+```
+
+Install the dependencies, train the model, run the tests, and start Flask:
+
+```bash
 python -m pip install -r requirements.txt
 python train_model.py
 python -m unittest discover -s tests -v
 python app.py
 ```
 
-Open http://localhost:5000 in a browser. Enter nine whole-number measurements, then click Run prediction. Test all 1s and all 10s. Use Ctrl+C to stop the local server. The committed pickle is already included, so retraining is optional for local use, but running the training script demonstrates reproducibility. Never open a pickle from an untrusted source. If a local package cannot install, confirm that Python 3.12 is active with `python --version`.
+Open http://localhost:5000 in a browser.
 
-On macOS/Linux, use `python3.12 -m venv .venv` and `source .venv/bin/activate`; the subsequent Python commands are the same. On Linux x86-64 the CPU-only XGBoost wheel avoids unnecessary GPU dependencies on the server. Both wheels expose the same Python module and are pinned to version 3.1.3.
+## CI/CD Pipeline
 
+GitHub Actions automates the testing and deployment process. The workflow installs the required dependencies, tests the saved model and Flask application, and verifies model retraining.
 
-### 2. Publish this project to GitHub
+After successful testing, the workflow uses the securely stored Render deployment hook to deploy the tested commit.
 
-The instructor's December 14 announcement authorizes Render as a comparable deployment platform. This project uses Render's free web service in place of Heroku while retaining Flask, XGBoost, the pickle model, automated testing, and GitHub Actions CD. The Procfile is included to satisfy the original file requirement; Render uses the equivalent start command directly.
+The deployment hook is stored as a GitHub Actions repository secret and is not included in the source code.
 
-1. Create an empty repository called `ANA680-BreastCancer-Deployment` at https://github.com/new. A public repo is easiest for grading, or grant the instructor access to a private repo. Do not initialize with a README if pushing existing files.
-2. From the extracted project folder, run the following in Anaconda Prompt or Git Bash. Replace YOUR_USERNAME with your GitHub login. Git must be installed; authenticate securely when prompted.
+## Deployment Results
 
-```bash
-git init -b main
-git add .
-git commit -m "Deploy breast cancer XGBoost classifier with Flask"
-git remote add origin https://github.com/YOUR_USERNAME/ANA680-BreastCancer-Deployment.git
-git push -u origin main
-```
+The initial Render deployment succeeded on December 19, 2026. GitHub Actions workflow run #2 subsequently completed successfully.
 
-Confirm that `.github/workflows/deploy.yml`, `.python-version`, Procfile, requirements.txt, model, and other source files are present in the repo. The first CI run may pass tests but fail the deployment step because the Render hook is not yet configured; this is an expected setup condition, not a model error.
+| Verification | Result |
+|---|---|
+| GitHub Actions testing job | Passed |
+| GitHub Actions deployment job | Passed |
+| Total workflow duration | 45 seconds |
+| Render deployment triggered by hook | Successful |
+| Render deployment duration | 57.5 seconds |
+| Application status | Live |
 
-### 3. Create a free Render web service
+Both prediction examples were tested using the live application.
 
-1. Sign in at https://dashboard.render.com/ with GitHub; authorize repository access only as necessary.
-2. Select **New → Web Service**, connect the GitHub repository, and choose the main branch.
-3. Configure:
-   - Language/runtime: Python 3
-   - Root directory: leave blank (project files at repository root)
-   - Build command: `pip install -r requirements.txt`
-   - Start command: `gunicorn --workers 1 --bind 0.0.0.0:$PORT app:app`
-   - Instance type: **Free**
-   - Health check path: `/health` (in service settings if not prompted during creation)
-4. Confirm that the plan is free before creating the service. Do not add databases, persistent disks, or paid resources. If asked to pay, contact Dr. Smith first.
-5. Open the service's Settings. Set Auto-Deploy to Off to avoid duplicate builds, because GitHub Actions will trigger deployment itself. Its first build at creation may run before the workflow is configured.
-6. Under Deploy → Deploy Hook, copy the secret hook URL. In GitHub repository Settings → Secrets and variables → Actions, create repository secret `RENDER_DEPLOY_HOOK_URL` and paste the hook there. Never share the hook in chat, screenshots, source code, or logs.
-7. Return to GitHub Actions and select Run workflow on main, or rerun the previous failed run. Future pushes to main will automatically test the code and request a deployment of the tested commit only after passing tests.
+| Sample Input | Expected Prediction | Actual Prediction |
+|---|---|---|
+| All nine features = 1 | Benign (Class 2) | Benign (Class 2) |
+| All nine features = 10 | Malignant (Class 4) | Malignant (Class 4) |
 
-### 4. Confirm the live application and submit
+## Troubleshooting
 
-Check GitHub Actions for the test and deployment jobs. A successful deployment-hook request means Render accepted the request; it does not prove the app went live. Open Render's Events/Deploys page, wait until the deploy status is Live, and verify the deployed commit matches the GitHub run. Open the public service URL and test all 1s (benign) and all 10s (malignant). Check `/health`. Free services sleep after periods of inactivity, so allow time for the service to wake.
+The initial GitHub Actions workflow failed before the Render deployment hook was configured. After adding the deployment hook as a GitHub repository secret, the workflow was run again successfully.
 
-Submit:
-- Your actual GitHub repo URL.
-- Your actual Render app URL.
-- A brief explanation: “Per the December 14 course announcement, I used Render as an alternative to Heroku. GitHub Actions tests the Flask application and triggers the deployment to Render after all tests pass. The app uses the retrained XGBoost pickle model and provides an accessible prediction form.”
+A Node.js deprecation warning was also displayed, but it did not prevent testing or deployment.
 
-Use actual URLs, not placeholders. Capture the successful GitHub Actions run, Render deployment status, and prediction output for your own evidence. If a problem occurs, submit the relevant logs (credentials redacted) and the actions taken to troubleshoot as requested by the assignment.
+The application uses Render's free hosting plan. The first request after inactivity may take additional time while the server starts.
 
-### Local verification and troubleshooting
+## Limitations
 
-Python 3.12, scikit-learn 1.8.0, XGBoost 3.1.3. All six local tests passed, along with Gunicorn HTTP checks for both predictions. Remote deployment has not yet been verified. Render and GitHub account setup is required.
+This project is an educational demonstration and is not intended for medical diagnosis. Repeated sample identifiers and duplicate records may overlap across the training and testing sets, which can affect the reported accuracy.
 
-- Missing hook secret: create `RENDER_DEPLOY_HOOK_URL` in GitHub Actions repository secrets.
-- HTTP 401/404: check whether the secret hook URL is current, service still exists, and commit is present in the connected repository. Do not print the hook.
-- Build fails: check Python version, dependency pins, build command, and Render build logs.
-- Service fails to start: check the committed pickle, start command, and Render runtime logs.
-- Slow first request: wait for the free instance to wake.
-- When finished, keep the free service accessible through grading and monitor usage. Contact the instructor before buying any services.
+## References
 
-References:
-- https://render.com/docs/deploy-flask
-- https://render.com/docs/deploy-hooks
-- https://render.com/docs/free
-- https://render.com/docs/python-version
+Wolberg, W. (1990). Breast Cancer Wisconsin (Original) [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5HP4Z
+
+Dataset license: Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+
+Render documentation:
+https://render.com/docs/deploy-flask
+https://render.com/docs/deploy-hooks
+
+GitHub Actions documentation:
+https://docs.github.com/en/actions
